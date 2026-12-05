@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0" version="2.0">
+  <channel>
+    <title>ABIDIN AI Investigative Podcast</title>
+    <link>https://06051gmbdg-prog.github.io/RSS-podcast-abidin/</link>
+    <description>Investigations into history, ancient civilizations and unsolved mysteries. This show is produced with AI, including a synthetic voice.</description>
+    <language>en</language>
+    <atom:link href="https://06051gmbdg-prog.github.io/RSS-podcast-abidin/feed.xml" rel="self" type="application/rss+xml" />
+    <itunes:author>ABIDIN AI</itunes:author>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:category text="History" />
+    <itunes:image href="https://06051gmbdg-prog.github.io/RSS-podcast-abidin/cover.jpg" />
+    <podcast:guid>6b623cdb-7356-5acb-a504-1b47502c6df4</podcast:guid>
+  </channel>
+</rss>

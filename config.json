@@ -1,0 +1,12 @@
+{
+  "title": "ABIDIN AI Investigative Podcast",
+  "description": "Investigations into history, ancient civilizations and unsolved mysteries. This show is produced with AI, including a synthetic voice.",
+  "author": "ABIDIN AI",
+  "email": "",
+  "language": "en",
+  "category": "History",
+  "explicit": false,
+  "site_url": "https://06051gmbdg-prog.github.io/RSS-podcast-abidin",
+  "ai_disclosure": "This episode was created with AI, including a synthetic voice.",
+  "tts": { "model": "kittentts", "voice": "expr-voice-2-m", "speed": 1.0 }
+}
