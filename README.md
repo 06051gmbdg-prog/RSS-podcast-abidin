@@ -1,4 +1,4 @@
-# ABIDIN AI Investigative Podcast
+# Untold Earth – Stories Beyond History
 
 Alur: riset AI → cek fakta manual → voice over (VoiceStudio) → RSS feed → GitHub Pages.
 
