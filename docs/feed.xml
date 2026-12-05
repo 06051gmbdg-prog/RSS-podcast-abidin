@@ -11,5 +11,16 @@
     <itunes:category text="History" />
     <itunes:image href="https://06051gmbdg-prog.github.io/RSS-podcast-abidin/cover.jpg" />
     <podcast:guid>6b623cdb-7356-5acb-a504-1b47502c6df4</podcast:guid>
+    <item>
+      <title>Trailer: ABIDIN AI Investigative Podcast</title>
+      <description>What this show investigates, and how we separate evidence from legend.
+
+This episode was created with AI, including a synthetic voice.</description>
+      <guid isPermaLink="false">abidin-000-trailer</guid>
+      <pubDate>Sun, 06 Dec 2026 08:00:00 +0700</pubDate>
+      <enclosure url="https://06051gmbdg-prog.github.io/RSS-podcast-abidin/audio/000-trailer.mp3" length="298780" type="audio/mpeg" />
+      <itunes:duration>25</itunes:duration>
+      <itunes:episodeType>trailer</itunes:episodeType>
+    </item>
   </channel>
 </rss>
