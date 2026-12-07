@@ -41,6 +41,18 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
           command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
 
+      - name: Unduh image VoiceStudio
+        run: |
+          for image in ghcr.io/debpalash/voicestudio:stable ghcr.io/debpalash/omnivoice-studio:stable; do
+            for attempt in 1 2 3; do
+              if docker pull "$image"; then echo "IMAGE=$image" >> "$GITHUB_ENV"; exit 0; fi
+              echo "Gagal mengunduh $image (percobaan $attempt), menunggu..."
+              sleep $((attempt * 30))
+            done
+          done
+          echo "::error::Image VoiceStudio tidak bisa diunduh dari ghcr.io"
+          exit 1
+
       - name: Jalankan VoiceStudio
         run: |
           KEY="$(openssl rand -hex 32)"
@@ -51,7 +63,7 @@ jobs:
             -e OMNIVOICE_DATA_DIR=/app/omnivoice_data \
             -e OMNIVOICE_TTS_BACKEND=kittentts \
             -e OMNIVOICE_ANALYTICS_DISABLED=1 \
-            ghcr.io/debpalash/voicestudio:stable
+            "$IMAGE"
           for i in $(seq 1 90); do
             curl -fs http://127.0.0.1:3900/health && exit 0
             sleep 10
