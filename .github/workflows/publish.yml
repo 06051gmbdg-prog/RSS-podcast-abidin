@@ -43,11 +43,11 @@ jobs:
 
       - name: Unduh image VoiceStudio
         run: |
-          for image in ghcr.io/debpalash/voicestudio:stable ghcr.io/debpalash/omnivoice-studio:stable; do
-            for attempt in 1 2 3; do
+          for image in ghcr.io/debpalash/voicestudio:stable ghcr.io/debpalash/omnivoice-studio:stable palashdeb/omnivoice-studio:stable palashdeb/omnivoice-studio:latest; do
+            for attempt in 1 2; do
               if docker pull "$image"; then echo "IMAGE=$image" >> "$GITHUB_ENV"; exit 0; fi
               echo "Gagal mengunduh $image (percobaan $attempt), menunggu..."
-              sleep $((attempt * 30))
+              sleep 15
             done
           done
           echo "::error::Image VoiceStudio tidak bisa diunduh dari ghcr.io"
