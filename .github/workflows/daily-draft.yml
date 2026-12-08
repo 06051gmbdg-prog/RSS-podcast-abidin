@@ -1,0 +1,50 @@
+name: "Draf episode harian (riset AI)"
+
+on:
+  schedule:
+    - cron: "0 22 * * *"   # 05:00 WIB setiap hari
+  workflow_dispatch:
+
+concurrency:
+  group: daily-draft
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Riset dan tulis draf
+        id: gen
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python scripts/generate_episode.py
+
+      - name: Simpan draf
+        id: save
+        if: steps.gen.outputs.slug != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add episodes topics.txt
+          git commit -m "Draf episode: ${{ steps.gen.outputs.slug }}"
+          git pull --rebase
+          git push
+
+      - name: Beri tahu lewat issue
+        if: steps.gen.outputs.slug != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Draf baru: ${{ steps.gen.outputs.title }}" \
+            --body "Draf \`episodes/${{ steps.gen.outputs.slug }}\` siap dicek. Baca script.txt dan cek sumbernya di episode.json. Bila sudah benar, ubah \`approved\` menjadi true, lalu jalankan workflow *Buat dan terbitkan episode* dengan nama folder ini."

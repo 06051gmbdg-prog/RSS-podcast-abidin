@@ -21,6 +21,18 @@ Alur: riset AI → cek fakta manual → voice over (KittenTTS) → RSS feed → 
 
 Mulai dengan `000-trailer`.
 
+## Episode harian otomatis (draf dulu, Anda setujui)
+
+Workflow *Draf episode harian (riset AI)* berjalan tiap hari pukul 05:00 WIB. Ia memakai Claude API dengan pencarian web untuk meriset satu topik (urutan dari `topics.txt`, lalu topik baru pilihan AI), menulis `script.txt` dan `episode.json` dengan `"approved": false`, lalu membuka sebuah issue sebagai pemberitahuan.
+
+Setup sekali saja:
+1. Buat API key di console.anthropic.com (akun API berbayar terpisah dari paket Claude gratis), lalu simpan di Settings > Secrets and variables > Actions > Secret baru bernama `ANTHROPIC_API_KEY`.
+2. Pastikan Settings > Actions > General > Workflow permissions diset ke Read and write.
+
+Alur harian: baca draf dan sumbernya, ubah `approved` menjadi true, jalankan workflow *Buat dan terbitkan episode*, unduh MP3, unggah ke RSS.com.
+
+Biaya perkiraan (belum terukur): sekitar 0,3 USD per episode dengan Claude Sonnet 5.5 dan 10 pencarian web. Pantau di console.anthropic.com. Maksimal 3 draf menunggu; setelah itu pembuatan draf berhenti sampai Anda menyetujui atau menghapusnya. Naskah AI tetap bisa keliru, jadi cek tiap klaim terhadap sumbernya sebelum menyetujui.
+
 ## Distribusi
 
 Alamat feed: `https://06051gmbdg-prog.github.io/RSS-podcast-abidin/feed.xml`
