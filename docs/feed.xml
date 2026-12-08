@@ -12,6 +12,22 @@
     <itunes:image href="https://06051gmbdg-prog.github.io/RSS-podcast-abidin/cover.jpg" />
     <podcast:guid>6b623cdb-7356-5acb-a504-1b47502c6df4</podcast:guid>
     <item>
+      <title>Episode 2: Göbekli Tepe – The Temple Before Farming?</title>
+      <description>Carved stone pillars, built by hunter-gatherers thousands of years before the pyramids. We separate what the evidence shows from what researchers propose and what belongs to legend.
+
+This episode was created with AI, including a synthetic voice.
+
+Sources:
+https://whc.unesco.org/en/list/1572/
+https://www.cambridge.org/core/journals/antiquity/article/role-of-cult-and-feasting-in-theemergence-of-neolithic-communities-new-evidence-from-gobekli-tepe-southeasternturkey/A1AA4FB20657599F859860D94CCD090E
+https://archaeology.org/?p=28612</description>
+      <guid isPermaLink="false">abidin-002-gobekli-tepe</guid>
+      <pubDate>Tue, 08 Dec 2026 08:00:00 +0700</pubDate>
+      <enclosure url="https://06051gmbdg-prog.github.io/RSS-podcast-abidin/audio/002-gobekli-tepe.mp3" length="3121885" type="audio/mpeg" />
+      <itunes:duration>260</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+    </item>
+    <item>
       <title>Episode 1: Machu Picchu – Who Lived in the City in the Clouds?</title>
       <description>Who was Machu Picchu built for, and who actually lived there? We follow the evidence from radiocarbon dates and ancient DNA, and revisit the claim that it was the Incas' lost last refuge.
 
