@@ -1,47 +1,25 @@
 #!/usr/bin/env python3
-"""Ubah episodes/<slug>/script.txt menjadi docs/audio/<slug>.mp3 lewat API VoiceStudio."""
+"""Ubah episodes/<slug>/script.txt menjadi docs/audio/<slug>.mp3 dengan KittenTTS (tanpa VoiceStudio)."""
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = os.environ.get("VOICESTUDIO_URL", "http://127.0.0.1:3900").rstrip("/")
-KEY = os.environ.get("OMNIVOICE_API_KEY", "")
-MAX_CHARS = 1200
-
-
-def call(path, payload=None):
-    headers = {"Content-Type": "application/json"}
-    if KEY:
-        headers["Authorization"] = f"Bearer {KEY}"
-    data = json.dumps(payload).encode() if payload is not None else None
-    request = urllib.request.Request(BASE + path, data=data, headers=headers)
-    try:
-        with urllib.request.urlopen(request, timeout=900) as response:
-            return response.read()
-    except urllib.error.HTTPError as error:
-        sys.exit(f"VoiceStudio {path} gagal ({error.code}): {error.read().decode(errors='replace')[:800]}")
+MODEL_REPO = os.environ.get("MODEL_REPO", "KittenML/kitten-tts-mini-0.8")
+MAX_CHARS = 400
+MAX_TOKENS = 512
+SAMPLE_RATE = 24000
 
 
 def check_licence():
-    """Lisensi model hanya disetujui jika pemilik repo menuliskan nama modelnya sendiri."""
-    repo = os.environ.get("MODEL_REPO", "")
-    if not repo:
-        return
-    state = json.loads(call(f"/models/licenses/acceptance/{repo}"))
-    if not state.get("required") or state.get("accepted"):
-        return
-    if os.environ.get("ACCEPT_MODEL_LICENSE", "") != repo:
-        sys.exit(f"Lisensi model {repo} belum Anda setujui. Baca model card-nya, lalu buat "
-                 f"repository variable ACCEPT_MODEL_LICENSE berisi {repo}. Lihat README.")
-    call("/models/licenses/accept",
-         {"repo_id": repo, "fingerprint": state["fingerprint"], "accepted": True})
+    """Model dipakai hanya jika pemilik repo sudah menyetujui lisensinya (variabel ACCEPT_MODEL_LICENSE)."""
+    if os.environ.get("ACCEPT_MODEL_LICENSE", "") != MODEL_REPO:
+        sys.exit(f"Lisensi model {MODEL_REPO} belum Anda setujui. Baca model card-nya, lalu buat "
+                 f"repository variable ACCEPT_MODEL_LICENSE berisi {MODEL_REPO}. Lihat README.")
 
 
 def chunks(text):
@@ -59,6 +37,54 @@ def chunks(text):
             yield current
 
 
+def load_model():
+    from kittentts import KittenTTS
+    return KittenTTS(MODEL_REPO)
+
+
+def synthesize(model, text, voice, speed):
+    """Satu potongan teks menjadi array audio; potongan terlalu panjang dibelah dua."""
+    onnx = getattr(model, "model", None)
+    if onnx is None or not callable(getattr(onnx, "generate_single_chunk", None)):
+        return [model.generate(text, voice=voice, speed=speed, clean_text=True)]
+    try:
+        tokens = onnx._prepare_inputs(text, voice, speed)["input_ids"].shape[1]
+    except Exception:
+        tokens = 0
+    words = text.split()
+    if tokens > MAX_TOKENS and len(words) > 1:
+        half = len(words) // 2
+        return (synthesize(model, " ".join(words[:half]), voice, speed)
+                + synthesize(model, " ".join(words[half:]), voice, speed))
+    return [onnx.generate_single_chunk(text, voice, speed)]
+
+
+def render(model, text, voice, speed, output, label=""):
+    import numpy as np
+    import soundfile as sf
+    cleaned = text
+    onnx = getattr(model, "model", None)
+    if callable(getattr(onnx, "preprocessor", None)):
+        cleaned = onnx.preprocessor(text)
+    parts = list(chunks(cleaned))
+    if not parts:
+        sys.exit("Tidak ada teks yang bisa diucapkan.")
+    audio = []
+    silence = np.zeros(int(SAMPLE_RATE * 0.35), dtype=np.float32)
+    for number, part in enumerate(parts):
+        print(f"{label}Suara {number + 1}/{len(parts)}", flush=True)
+        for piece in synthesize(model, part, voice, speed):
+            audio.append(np.asarray(piece, dtype=np.float32).reshape(-1))
+        audio.append(silence)
+    with tempfile.TemporaryDirectory() as temp:
+        wav = Path(temp) / "narasi.wav"
+        sf.write(wav, np.concatenate(audio), SAMPLE_RATE)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav),
+                        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+                        "-ar", "44100", "-ac", "1", "-b:a", "96k", str(output)], check=True)
+
+
 def main(slug):
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug):
         sys.exit("Nama episode hanya boleh huruf kecil, angka, dan tanda hubung.")
@@ -73,23 +99,9 @@ def main(slug):
     if not script:
         sys.exit("script.txt kosong.")
     check_licence()
-
-    parts = list(chunks(config["ai_disclosure"] + "\n\n" + script))
     output = ROOT / "docs" / "audio" / f"{slug}.mp3"
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as temp:
-        names = []
-        for number, text in enumerate(parts):
-            print(f"Suara {number + 1}/{len(parts)}", flush=True)
-            audio = call("/v1/audio/speech", {**config["tts"], "input": text, "response_format": "wav"})
-            path = Path(temp) / f"{number:04}.wav"
-            path.write_bytes(audio)
-            names.append(f"file '{path}'")
-        listing = Path(temp) / "list.txt"
-        listing.write_text("\n".join(names))
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
-                        "-i", str(listing), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
-                        "-ar", "44100", "-ac", "1", "-b:a", "96k", str(output)], check=True)
+    render(load_model(), config["ai_disclosure"] + "\n\n" + script,
+           config["tts"]["voice"], float(config["tts"].get("speed", 1.0)), output)
     print(f"Selesai: {output.relative_to(ROOT)}")
 
 

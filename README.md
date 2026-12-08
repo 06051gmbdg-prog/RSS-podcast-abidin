@@ -1,6 +1,6 @@
 # Untold Earth – Stories Beyond History
 
-Alur: riset AI → cek fakta manual → voice over (VoiceStudio) → RSS feed → GitHub Pages.
+Alur: riset AI → cek fakta manual → voice over (KittenTTS) → RSS feed → GitHub Pages.
 
 ## Setup sekali saja
 
@@ -30,13 +30,11 @@ for Podcasters. Episode berikutnya terbaca otomatis dari feed.
 
 ## Suara dan lisensi
 
-- Mesin: [VoiceStudio](https://github.com/debpalash/VoiceStudio) (AGPL-3.0), dijalankan
-  dari image resminya tanpa modifikasi.
-- Model: KittenTTS (hanya bahasa Inggris). Model card menyebut Apache-2.0, tetapi
-  VoiceStudio menandai status komersialnya **belum ditinjau**. Periksa sendiri sebelum monetisasi.
-- Model bawaan VoiceStudio (OmniVoice) berbobot **CC-BY-NC (non-komersial)**; jangan
-  dipakai untuk podcast yang dimonetisasi.
-- Suara pilihan ada di `config.json` (`expr-voice-2-m` s.d. `expr-voice-5-f`).
+- Mesin: [KittenTTS](https://github.com/KittenML/KittenTTS), dijalankan langsung di
+  GitHub Actions (hanya bahasa Inggris). VoiceStudio tidak lagi dipakai karena image
+  Docker publiknya menolak unduhan (403) pada 7 Desember 2026.
+- Model card menyebut Apache-2.0. Periksa sendiri sebelum monetisasi.
+- Suara dipilih di `config.json` (`expr-voice-2-m` sampai `expr-voice-5-m`).
 
 ## Batasan
 

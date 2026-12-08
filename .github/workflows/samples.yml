@@ -16,31 +16,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Siapkan ruang disk dan ffmpeg
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
 
-      - name: Jalankan VoiceStudio
+      - name: Pasang ffmpeg, espeak-ng, dan KittenTTS
         run: |
-          KEY="$(openssl rand -hex 32)"
-          echo "::add-mask::$KEY"
-          echo "OMNIVOICE_API_KEY=$KEY" >> "$GITHUB_ENV"
-          docker run -d --name voicestudio -p 127.0.0.1:3900:3900 \
-            -e OMNIVOICE_API_KEY="$KEY" \
-            -e OMNIVOICE_DATA_DIR=/app/omnivoice_data \
-            -e OMNIVOICE_TTS_BACKEND=kittentts \
-            -e OMNIVOICE_ANALYTICS_DISABLED=1 \
-            ghcr.io/debpalash/voicestudio:stable
-          for i in $(seq 1 90); do
-            curl -fs http://127.0.0.1:3900/health && exit 0
-            sleep 10
-          done
-          docker logs --tail 100 voicestudio
-          exit 1
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          pip install -r requirements.txt
 
       - name: Buat contoh suara
-        run: python3 scripts/sample_voices.py
+        run: python scripts/sample_voices.py
 
       - uses: actions/upload-artifact@v4
         with:

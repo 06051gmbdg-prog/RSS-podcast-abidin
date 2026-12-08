@@ -36,47 +36,19 @@ jobs:
           jq -e '.approved == true' "episodes/$EPISODE/episode.json" >/dev/null \
             || { echo "Episode belum disetujui (approved: true)"; exit 1; }
 
-      - name: Siapkan ruang disk dan ffmpeg
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
 
-      - name: Unduh image VoiceStudio
+      - name: Pasang ffmpeg, espeak-ng, dan KittenTTS
         run: |
-          for image in ghcr.io/debpalash/voicestudio:stable ghcr.io/debpalash/omnivoice-studio:stable palashdeb/omnivoice-studio:stable palashdeb/omnivoice-studio:latest; do
-            for attempt in 1 2; do
-              if docker pull "$image"; then echo "IMAGE=$image" >> "$GITHUB_ENV"; exit 0; fi
-              echo "Gagal mengunduh $image (percobaan $attempt), menunggu..."
-              sleep 15
-            done
-          done
-          echo "::error::Image VoiceStudio tidak bisa diunduh dari ghcr.io"
-          exit 1
-
-      - name: Jalankan VoiceStudio
-        run: |
-          KEY="$(openssl rand -hex 32)"
-          echo "::add-mask::$KEY"
-          echo "OMNIVOICE_API_KEY=$KEY" >> "$GITHUB_ENV"
-          docker run -d --name voicestudio -p 127.0.0.1:3900:3900 \
-            -e OMNIVOICE_API_KEY="$KEY" \
-            -e OMNIVOICE_DATA_DIR=/app/omnivoice_data \
-            -e OMNIVOICE_TTS_BACKEND=kittentts \
-            -e OMNIVOICE_ANALYTICS_DISABLED=1 \
-            "$IMAGE"
-          for i in $(seq 1 90); do
-            curl -fs http://127.0.0.1:3900/health && exit 0
-            sleep 10
-          done
-          docker logs --tail 100 voicestudio
-          exit 1
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          pip install -r requirements.txt
 
       - name: Voice over
-        run: python3 scripts/tts.py "$EPISODE"
-
-      - name: Log VoiceStudio bila gagal
-        if: failure()
-        run: docker logs --tail 150 voicestudio || true
+        run: python scripts/tts.py "$EPISODE"
 
       - name: Atur GitHub Pages
         id: pages
@@ -85,7 +57,7 @@ jobs:
       - name: Bangun RSS feed
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
-        run: python3 scripts/build_feed.py
+        run: python scripts/build_feed.py
 
       - name: Simpan hasil ke repo
         run: |
